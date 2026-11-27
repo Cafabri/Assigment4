@@ -1,0 +1,130 @@
+status counts: {'OK': 48}
+measured runs per configuration: [np.int64(5)]
+max IQR/median: 37.1 % ({'method': 'dask', 'n': 1000, 'p': 16, 'q': 4.0})
+median IQR/median: 3.9 %
+dask start-up: median 0.88 s, range 0.61-2.00 s
+
+n = 1000: sequential 0.2202 s
+  blocked_omp  p=1  median 0.2222 s  IQR 0.4%  S=0.99  E=0.99
+  blocked_omp  p=2  median 0.1140 s  IQR 1.3%  S=1.93  E=0.97
+  blocked_omp  p=4  median 0.0571 s  IQR 17.8%  S=3.86  E=0.96
+  blocked_omp  p=8  median 0.0398 s  IQR 13.0%  S=5.53  E=0.69
+  blocked_omp  p=16 median 0.0286 s  IQR 6.9%  S=7.69  E=0.48
+  dask         p=1  median 0.2773 s  IQR 2.4%  S=0.79  E=0.79
+  dask         p=2  median 0.1840 s  IQR 7.0%  S=1.20  E=0.60
+  dask         p=4  median 0.1460 s  IQR 23.5%  S=1.51  E=0.38
+  dask         p=8  median 0.0998 s  IQR 13.3%  S=2.21  E=0.28
+  dask         p=16 median 0.1070 s  IQR 37.1%  S=2.06  E=0.13
+  dask w=1  phases: split 0.003 scatter 0.030 compute 0.237 gather 0.006 assemble 0.002; non-compute 0.041 s (15%); transfer 0 MB in 0 transfers; busy sum 0.225 s, busy max 0.225 s, busy workers 1, tasks 16, median task compute 0.014 s, task transfer sum 0.000 s, compute phase - busy max 0.012 s
+  dask w=2  phases: split 0.002 scatter 0.012 compute 0.132 gather 0.021 assemble 0.002; non-compute 0.052 s (28%); transfer 8 MB in 6 transfers; busy sum 0.231 s, busy max 0.117 s, busy workers 2, tasks 16, median task compute 0.014 s, task transfer sum 0.008 s, compute phase - busy max 0.016 s
+  dask w=4  phases: split 0.002 scatter 0.014 compute 0.095 gather 0.019 assemble 0.002; non-compute 0.051 s (35%); transfer 24 MB in 44 transfers; busy sum 0.241 s, busy max 0.063 s, busy workers 4, tasks 16, median task compute 0.014 s, task transfer sum 0.068 s, compute phase - busy max 0.032 s
+  dask w=8  phases: split 0.002 scatter 0.014 compute 0.070 gather 0.006 assemble 0.002; non-compute 0.030 s (30%); transfer 32 MB in 54 transfers; busy sum 0.280 s, busy max 0.044 s, busy workers 8, tasks 16, median task compute 0.017 s, task transfer sum 0.083 s, compute phase - busy max 0.026 s
+  dask w=16 phases: split 0.002 scatter 0.019 compute 0.068 gather 0.016 assemble 0.002; non-compute 0.039 s (36%); transfer 47 MB in 74 transfers; busy sum 0.387 s, busy max 0.038 s, busy workers 15, tasks 16, median task compute 0.024 s, task transfer sum 0.153 s, compute phase - busy max 0.031 s
+
+n = 2000: sequential 1.8504 s
+  blocked_omp  p=1  median 1.8387 s  IQR 0.6%  S=1.01  E=1.01
+  blocked_omp  p=2  median 0.9922 s  IQR 8.4%  S=1.86  E=0.93
+  blocked_omp  p=4  median 0.5049 s  IQR 0.5%  S=3.66  E=0.92
+  blocked_omp  p=8  median 0.2669 s  IQR 4.0%  S=6.93  E=0.87
+  blocked_omp  p=16 median 0.2082 s  IQR 2.7%  S=8.89  E=0.56
+  dask         p=1  median 2.1971 s  IQR 5.3%  S=0.84  E=0.84
+  dask         p=2  median 1.2110 s  IQR 6.3%  S=1.53  E=0.76
+  dask         p=4  median 0.8041 s  IQR 18.2%  S=2.30  E=0.58
+  dask         p=8  median 0.4874 s  IQR 14.0%  S=3.80  E=0.47
+  dask         p=16 median 0.4641 s  IQR 8.0%  S=3.99  E=0.25
+  dask w=1  phases: split 0.008 scatter 0.146 compute 1.879 gather 0.154 assemble 0.009; non-compute 0.318 s (14%); transfer 0 MB in 0 transfers; busy sum 1.860 s, busy max 1.860 s, busy workers 1, tasks 16, median task compute 0.114 s, task transfer sum 0.000 s, compute phase - busy max 0.019 s
+  dask w=2  phases: split 0.009 scatter 0.051 compute 1.054 gather 0.050 assemble 0.008; non-compute 0.157 s (13%); transfer 32 MB in 6 transfers; busy sum 2.058 s, busy max 1.036 s, busy workers 2, tasks 16, median task compute 0.128 s, task transfer sum 0.018 s, compute phase - busy max 0.019 s
+  dask w=4  phases: split 0.008 scatter 0.042 compute 0.679 gather 0.032 assemble 0.009; non-compute 0.125 s (16%); transfer 96 MB in 41 transfers; busy sum 2.443 s, busy max 0.669 s, busy workers 4, tasks 16, median task compute 0.148 s, task transfer sum 0.172 s, compute phase - busy max 0.011 s
+  dask w=8  phases: split 0.009 scatter 0.048 compute 0.405 gather 0.016 assemble 0.008; non-compute 0.082 s (17%); transfer 128 MB in 52 transfers; busy sum 2.680 s, busy max 0.376 s, busy workers 8, tasks 16, median task compute 0.171 s, task transfer sum 0.227 s, compute phase - busy max 0.030 s
+  dask w=16 phases: split 0.009 scatter 0.053 compute 0.382 gather 0.020 assemble 0.008; non-compute 0.082 s (18%); transfer 192 MB in 73 transfers; busy sum 3.775 s, busy max 0.266 s, busy workers 16, tasks 16, median task compute 0.235 s, task transfer sum 0.444 s, compute phase - busy max 0.116 s
+
+n = 4000: sequential 14.5656 s
+  blocked_omp  p=1  median 14.4720 s  IQR 1.3%  S=1.01  E=1.01
+  blocked_omp  p=2  median 7.8501 s  IQR 7.0%  S=1.86  E=0.93
+  blocked_omp  p=4  median 4.7482 s  IQR 5.3%  S=3.07  E=0.77
+  blocked_omp  p=8  median 2.7027 s  IQR 8.0%  S=5.39  E=0.67
+  blocked_omp  p=16 median 1.9050 s  IQR 4.0%  S=7.65  E=0.48
+  dask         p=1  median 14.9149 s  IQR 0.4%  S=0.98  E=0.98
+  dask         p=2  median 8.6230 s  IQR 5.5%  S=1.69  E=0.84
+  dask         p=4  median 5.5019 s  IQR 6.8%  S=2.65  E=0.66
+  dask         p=8  median 3.8111 s  IQR 6.6%  S=3.82  E=0.48
+  dask         p=16 median 2.5170 s  IQR 2.6%  S=5.79  E=0.36
+  dask w=1  phases: split 0.039 scatter 0.246 compute 14.494 gather 0.111 assemble 0.031; non-compute 0.421 s (3%); transfer 0 MB in 0 transfers; busy sum 14.474 s, busy max 14.474 s, busy workers 1, tasks 16, median task compute 0.904 s, task transfer sum 0.000 s, compute phase - busy max 0.020 s
+  dask w=2  phases: split 0.034 scatter 0.180 compute 8.318 gather 0.076 assemble 0.032; non-compute 0.305 s (4%); transfer 128 MB in 6 transfers; busy sum 16.551 s, busy max 8.302 s, busy workers 2, tasks 16, median task compute 1.035 s, task transfer sum 0.058 s, compute phase - busy max 0.015 s
+  dask w=4  phases: split 0.034 scatter 0.167 compute 5.156 gather 0.069 assemble 0.033; non-compute 0.346 s (6%); transfer 384 MB in 31 transfers; busy sum 20.229 s, busy max 5.139 s, busy workers 4, tasks 16, median task compute 1.260 s, task transfer sum 0.527 s, compute phase - busy max 0.016 s
+  dask w=8  phases: split 0.034 scatter 0.151 compute 3.519 gather 0.105 assemble 0.032; non-compute 0.292 s (8%); transfer 512 MB in 52 transfers; busy sum 26.033 s, busy max 3.461 s, busy workers 8, tasks 16, median task compute 1.627 s, task transfer sum 0.946 s, compute phase - busy max 0.058 s
+  dask w=16 phases: split 0.038 scatter 0.290 compute 2.107 gather 0.071 assemble 0.038; non-compute 0.410 s (16%); transfer 768 MB in 91 transfers; busy sum 30.824 s, busy max 2.022 s, busy workers 16, tasks 16, median task compute 1.934 s, task transfer sum 2.646 s, compute phase - busy max 0.085 s
+
+n = 6000: sequential 48.7977 s
+  blocked_omp  p=1  median 48.8413 s  IQR 0.1%  S=1.00  E=1.00
+  blocked_omp  p=2  median 26.4019 s  IQR 2.3%  S=1.85  E=0.92
+  blocked_omp  p=4  median 15.4849 s  IQR 3.8%  S=3.15  E=0.79
+  blocked_omp  p=8  median 9.4995 s  IQR 0.7%  S=5.14  E=0.64
+  blocked_omp  p=16 median 6.3738 s  IQR 1.1%  S=7.66  E=0.48
+  dask         p=1  median 50.0451 s  IQR 0.6%  S=0.98  E=0.98
+  dask         p=2  median 28.4020 s  IQR 0.7%  S=1.72  E=0.86
+  dask         p=4  median 17.8416 s  IQR 6.7%  S=2.74  E=0.68
+  dask         p=8  median 12.0586 s  IQR 2.2%  S=4.05  E=0.51
+  dask         p=16 median 8.0104 s  IQR 1.1%  S=6.09  E=0.38
+  dask w=1  phases: split 0.092 scatter 0.654 compute 48.874 gather 0.258 assemble 0.072; non-compute 1.171 s (2%); transfer 0 MB in 0 transfers; busy sum 48.851 s, busy max 48.851 s, busy workers 1, tasks 16, median task compute 3.050 s, task transfer sum 0.000 s, compute phase - busy max 0.023 s
+  dask w=2  phases: split 0.097 scatter 0.349 compute 27.576 gather 0.190 assemble 0.083; non-compute 0.826 s (3%); transfer 288 MB in 8 transfers; busy sum 55.100 s, busy max 27.556 s, busy workers 2, tasks 16, median task compute 3.432 s, task transfer sum 0.158 s, compute phase - busy max 0.020 s
+  dask w=4  phases: split 0.095 scatter 0.409 compute 17.057 gather 0.183 assemble 0.081; non-compute 0.785 s (4%); transfer 864 MB in 36 transfers; busy sum 67.070 s, busy max 16.993 s, busy workers 4, tasks 16, median task compute 4.196 s, task transfer sum 1.045 s, compute phase - busy max 0.064 s
+  dask w=8  phases: split 0.149 scatter 0.421 compute 11.210 gather 0.203 assemble 0.073; non-compute 0.848 s (7%); transfer 1152 MB in 56 transfers; busy sum 86.963 s, busy max 11.067 s, busy workers 8, tasks 16, median task compute 5.443 s, task transfer sum 2.554 s, compute phase - busy max 0.143 s
+  dask w=16 phases: split 0.102 scatter 0.512 compute 6.994 gather 0.203 assemble 0.088; non-compute 1.016 s (13%); transfer 1728 MB in 96 transfers; busy sum 106.875 s, busy max 6.817 s, busy workers 16, tasks 16, median task compute 6.694 s, task transfer sum 11.441 s, compute phase - busy max 0.177 s
+
+granularity (n=4000, 8 workers):
+  q=2  median 5.743 s IQR 2.2% compute 5.371 transfer 384 MB, busy max 5.302, busy sum 20.915, busy workers 4
+  q=4  median 3.838 s IQR 2.9% compute 3.462 transfer 512 MB, busy max 3.408, busy sum 26.066, busy workers 8
+  q=8  median 3.795 s IQR 4.4% compute 3.389 transfer 896 MB, busy max 3.330, busy sum 25.807, busy workers 8
+  q=16 median 3.664 s IQR 4.2% compute 3.159 transfer 1416 MB, busy max 3.080, busy sum 24.248, busy workers 8
+
+memory (MB):
+experiment      method    n  p    q  matrix_MB  client_or_process_peak_MB  worker_peak_max_MB  worker_peak_sum_MB  worker_idle_mean_MB  total_peak_MB
+     grain        dask 4000  8  2.0      384.0                      848.9               233.9              1480.3                 72.2         2329.2
+     grain        dask 4000  8  4.0      384.0                      858.0               186.2              1487.8                 72.2         2345.9
+     grain        dask 4000  8  8.0      384.0                      863.0               255.5              1992.6                 72.2         2855.7
+     grain        dask 4000  8 16.0      384.0                      927.6               332.7              2546.8                 72.2         3474.4
+    strong     blocked 1000  1  NaN       24.0                       72.1                 NaN                 NaN                  NaN           72.1
+    strong     blocked 2000  1  NaN       96.0                      144.1                 NaN                 NaN                  NaN          144.1
+    strong     blocked 4000  1  NaN      384.0                      416.5                 NaN                 NaN                  NaN          416.5
+    strong     blocked 6000  1  NaN      864.0                      896.9                 NaN                 NaN                  NaN          896.9
+    strong blocked_omp 1000  1  NaN       24.0                       72.1                 NaN                 NaN                  NaN           72.1
+    strong blocked_omp 1000  2  NaN       24.0                       72.1                 NaN                 NaN                  NaN           72.1
+    strong blocked_omp 1000  4  NaN       24.0                       72.1                 NaN                 NaN                  NaN           72.1
+    strong blocked_omp 1000  8  NaN       24.0                       72.3                 NaN                 NaN                  NaN           72.3
+    strong blocked_omp 1000 16  NaN       24.0                       72.1                 NaN                 NaN                  NaN           72.1
+    strong blocked_omp 2000  1  NaN       96.0                      144.2                 NaN                 NaN                  NaN          144.2
+    strong blocked_omp 2000  2  NaN       96.0                      144.1                 NaN                 NaN                  NaN          144.1
+    strong blocked_omp 2000  4  NaN       96.0                      144.3                 NaN                 NaN                  NaN          144.3
+    strong blocked_omp 2000  8  NaN       96.0                      144.2                 NaN                 NaN                  NaN          144.2
+    strong blocked_omp 2000 16  NaN       96.0                      144.3                 NaN                 NaN                  NaN          144.3
+    strong blocked_omp 4000  1  NaN      384.0                      416.5                 NaN                 NaN                  NaN          416.5
+    strong blocked_omp 4000  2  NaN      384.0                      416.5                 NaN                 NaN                  NaN          416.5
+    strong blocked_omp 4000  4  NaN      384.0                      416.6                 NaN                 NaN                  NaN          416.6
+    strong blocked_omp 4000  8  NaN      384.0                      416.8                 NaN                 NaN                  NaN          416.8
+    strong blocked_omp 4000 16  NaN      384.0                      417.3                 NaN                 NaN                  NaN          417.3
+    strong blocked_omp 6000  1  NaN      864.0                      896.9                 NaN                 NaN                  NaN          896.9
+    strong blocked_omp 6000  2  NaN      864.0                      897.0                 NaN                 NaN                  NaN          897.0
+    strong blocked_omp 6000  4  NaN      864.0                      897.2                 NaN                 NaN                  NaN          897.2
+    strong blocked_omp 6000  8  NaN      864.0                      897.3                 NaN                 NaN                  NaN          897.3
+    strong blocked_omp 6000 16  NaN      864.0                      897.5                 NaN                 NaN                  NaN          897.5
+    strong        dask 1000  1  4.0       24.0                      135.9                98.4                98.4                 72.2          234.2
+    strong        dask 1000  2  4.0       24.0                      136.0                90.8               181.4                 72.3          317.4
+    strong        dask 1000  4  4.0       24.0                      136.8                86.9               347.4                 72.1          484.2
+    strong        dask 1000  8  4.0       24.0                      138.7                85.5               663.5                 72.2          802.2
+    strong        dask 1000 16  4.0       24.0                      141.4                81.4              1260.7                 70.7         1402.1
+    strong        dask 2000  1  4.0       96.0                      274.0               170.1               170.1                 72.2          444.1
+    strong        dask 2000  2  4.0       96.0                      272.7               137.8               275.5                 72.3          548.2
+    strong        dask 2000  4  4.0       96.0                      274.8               121.9               487.2                 72.3          762.1
+    strong        dask 2000  8  4.0       96.0                      277.6               101.8               813.4                 72.1         1091.0
+    strong        dask 2000 16  4.0       96.0                      280.7                92.2              1468.9                 72.1         1749.6
+    strong        dask 4000  1  4.0      384.0                      855.4               460.2               460.2                 72.1         1315.6
+    strong        dask 4000  2  4.0      384.0                      854.9               330.4               652.5                 72.2         1507.4
+    strong        dask 4000  4  4.0      384.0                      855.8               265.3              1040.2                 72.3         1896.1
+    strong        dask 4000  8  4.0      384.0                      858.6               186.0              1487.6                 72.2         2346.2
+    strong        dask 4000 16  4.0      384.0                      861.5               146.2              2333.9                 70.6         3195.5
+    strong        dask 6000  1  4.0      864.0                     1807.6               945.5               945.5                 72.2         2753.1
+    strong        dask 6000  2  4.0      864.0                     1806.6               617.8              1231.1                 72.2         3037.6
+    strong        dask 6000  4  4.0      864.0                     1807.7               472.0              1887.4                 72.2         3695.1
+    strong        dask 6000  8  4.0      864.0                     1810.8               325.7              2599.6                 72.1         4410.4
+    strong        dask 6000 16  4.0      864.0                     1813.6               236.5              3781.7                 72.2         5595.2

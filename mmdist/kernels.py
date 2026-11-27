@@ -37,6 +37,8 @@ def build():
 def lib():
     global _lib
     if _lib is None:
+        if not DLL_PATH.exists():
+            build()
         # libgomp and the gcc runtime DLLs live next to gcc.exe
         os.add_dll_directory(str(Path(GCC).parent))
         _lib = ctypes.CDLL(str(DLL_PATH))

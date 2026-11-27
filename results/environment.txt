@@ -1,0 +1,17 @@
+date: 2026-11-27 11:03:04
+os: Windows-10-10.0.26300-SP0
+cpu: 13th Gen Intel(R) Core(TM) i7-13700KF
+cores: 16 physical, 24 logical (8 P-cores with SMT = logical 0-15, 8 E-cores = logical 16-23)
+ram: 31.8 GiB
+power plan: GUID de plan de energ¡a: 381b4222-f694-41f0-9685-ff5bb260df2e  (Equilibrado)
+machines: 1 (all workers, the scheduler and the client run on this machine)
+c compiler: gcc.exe (Rev5, Built by MSYS2 project) 16.1.0
+build: C:\msys64\mingw64\bin\gcc.exe -O2 -ffp-contract=off -fopenmp -shared -o C:\Users\Carlos\Desktop\Assigment4\c\kernels.dll C:\Users\Carlos\Desktop\Assigment4\c\matmul.c C:\Users\Carlos\Desktop\Assigment4\c\parallel.c C:\Users\Carlos\Desktop\Assigment4\c\kernel_api.c
+block size (cache tile): 32
+python: CPython 3.11.9
+numpy 2.2.0, dask 2026.11.0, distributed 2026.11.0, psutil 6.1.0
+environment of every benchmark process: {'OMP_DYNAMIC': 'false', 'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'MKL_NUM_THREADS': '1', 'PYTHONWARNINGS': 'ignore'}
+dask cluster: LocalCluster(processes=True, threads_per_worker=1, memory_limit=0, dashboard off), TCP on 127.0.0.1
+sizes [1000, 2000, 4000, 6000], threads [1, 2, 4, 8, 16], workers [1, 2, 4, 8, 16], q = 4; grain: n = 4000, workers = 8, q = [2, 4, 8, 16]
+warm-ups 2, measured runs 5
+budget: 900 s per run, 16 GiB estimated matrix storage
