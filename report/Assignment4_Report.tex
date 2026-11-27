@@ -10,6 +10,16 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{parskip}
 \captionsetup{font=small,labelfont=bf}
+% keep every paragraph on one page (no paragraph split between pages)
+\interlinepenalty=10000
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+% never separate a sentence ending in ":" from the list that follows it
+\makeatletter
+\@beginparpenalty=10000
+\makeatother
 % float pages: start at the top with normal spacing between floats
 \makeatletter
 \setlength{\@fptop}{0pt}
