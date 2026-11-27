@@ -289,7 +289,7 @@ def write_tables(s, d, ms, st):
             largest = max(r.client_or_process_peak_MB,
                           0 if np.isnan(r.worker_peak_max_MB) else r.worker_peak_max_MB)
             idle = "--" if np.isnan(r.worker_idle_mean_MB) else f"{r.worker_idle_mean_MB:.0f}"
-            name = "OpenMP, 8 threads" if m == "blocked_omp" else f"Dask, {p} workers"
+            name = "OpenMP, 8 threads" if m == "blocked_omp" else f"Dask, {p} worker" + ("s" if p > 1 else "")
             lines.append(f"{n} & {name} & {r.matrix_MB:.0f} & {largest:.0f} & "
                          f"{r.total_peak_MB:.0f} & {idle}" + r" \\")
         lines.append(r"\hline")

@@ -94,7 +94,7 @@ Then, from the repository root (close other programs while it runs):
 
 ```bash
 python tests/test_correctness.py     # builds c/kernels.dll if needed; 72 checks -> results/correctness.csv
-python run_experiment.py             # full study (about RUNTIME on this machine)
+python run_experiment.py             # full study (about 46 minutes on this machine)
 python analysis/analyze.py           # summaries, figures, tables, report_numbers.txt
 ```
 

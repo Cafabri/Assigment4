@@ -1,0 +1,385 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+\captionsetup{font=small,labelfont=bf}
+% float pages: start at the top with normal spacing between floats
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{14pt plus 1fil}
+\makeatother
+
+\title{\textbf{Assignment 4: How Well Does a Distributed Matrix\\ Multiplication Scale with Dask?}}
+\author{Carlos Falcón Brito\\
+\small BIG DATA, Grado en Ciencia e Ingeniería de Datos, ULPGC, 2026-2027\\
+\small Repository: \url{https://github.com/Cafabri/Assigment4}}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+In this last assignment I wanted to see what happens when the matrix multiplication of
+the previous assignments is spread over several worker processes with a distributed
+framework, Dask. I split the matrices into a $4\times4$ grid of blocks, ran one Dask task
+per output block, and compared it with the sequential and OpenMP versions of Assignment 3
+using the same C kernel and the same input matrices, for $n$ from 1000 to 6000 and 1 to
+16 workers. The distributed version gives the same result bit for bit. It scales, but
+less than OpenMP: with 8 workers and $n=6000$ the speedup is 4.05 (OpenMP: 5.14), and
+with 16 workers it is 6.09 (OpenMP: 7.66). Framework overhead (scatter, scheduling and
+gather) is only 2--13\% of the time for large matrices; the main loss is that every task
+computes more slowly when many workers run at the same time. Memory use is much higher
+than with OpenMP (up to 6.5 times the size of the matrices). All runs were done on one
+machine, so the study shows framework and process overhead, not real network costs.
+\end{abstract}
+
+\section{Introduction and objective}
+
+In Assignments 1--3 I went from a basic triple loop to a cache-blocked kernel and then to
+a parallel OpenMP version that uses all the cores of one machine. The natural next step
+in Big Data is to go beyond one process: split the work into independent pieces that can
+be sent to different workers, possibly on different machines. That flexibility has a
+cost, because data has to be copied between processes and a scheduler has to organise
+the work.
+
+\textbf{Research question.} \emph{How does a block-partitioned matrix multiplication on a
+Dask cluster scale with the number of workers, and how much of its time goes to
+computation, data movement and framework overhead compared with the sequential and
+OpenMP versions?}
+
+Before running the full experiment I wrote down five predictions and committed them to the
+repository (\texttt{report/hypotheses.md}) before any result existed. In short: (H1) for $n=1000$
+Dask would be slower than the sequential kernel; (H2) for large $n$ Dask would scale up
+to 8 workers but with lower efficiency than OpenMP; (H3) going from 8 to 16 workers
+would help little; (H4) Dask would use several times more memory; (H5) a $4\times4$ or
+$8\times8$ block grid would be the best choice. I come back to them in
+Section~\ref{sec:discussion}.
+
+\section{Background}
+
+\textbf{Block matrix multiplication.} If $A$ and $B$ are cut into a $q\times q$ grid of
+blocks of side $m=n/q$, every output block is
+$C_{ij}=\sum_{k=0}^{q-1}A_{ik}B_{kj}$. Each $C_{ij}$ can be computed independently, which
+is the basis of the classic distributed algorithms such as Cannon's algorithm
+\cite{cannon} and SUMMA \cite{summa}. Those algorithms carefully plan which process
+holds which block; here I let the framework decide.
+
+\textbf{Dask.} Dask \cite{rocklin,daskdocs} is a Python library for parallel and
+distributed computing. A \emph{client} submits tasks to a \emph{scheduler}, which
+assigns them to \emph{workers}. When a task needs data held by another worker, that
+worker sends it over TCP. The scheduler prefers to place a task on the worker that
+already has most of its input bytes (data locality) \cite{daskdocs}.
+
+\textbf{Metrics.} As in Assignment 3, speedup is $S(p)=T_{seq}(n)/T_p(n)$ and efficiency
+is $E(p)=S(p)/p$, using medians. Amdahl's law \cite{amdahl} reminds us that any part that
+does not get faster with more workers (here, sending and collecting data) limits the
+speedup. I only study \emph{strong scaling}, with $n$ fixed while adding workers.
+
+\section{Methodology}
+
+\subsection{Implementations}
+
+All three methods use the \textbf{same compiled C code}: the cache-blocked kernel
+(tile $b=32$) and its OpenMP version from Assignment 3 \cite{a3}, copied unchanged and
+compiled into a DLL with the same flags (\texttt{gcc 16.1 -O2 -ffp-contract=off
+-fopenmp}). Python calls them through \texttt{ctypes}. This way the only difference
+between the methods is how the work is split.
+
+\begin{itemize}
+  \item \textbf{Sequential}: the blocked kernel on the full matrices, one thread.
+  \item \textbf{OpenMP}: the rows of $C$ are split among $p$ threads that share one copy
+        of $A$, $B$ and $C$.
+  \item \textbf{Dask} (\texttt{mmdist/dask\_matmul.py}):
+  \begin{enumerate}
+    \item \emph{Partitioning}: $A$ and $B$ are cut into $4\times4$ blocks (32 blocks).
+    \item \emph{Distribution}: the client scatters the blocks round-robin over the workers.
+    \item \emph{Computation}: one task per output block (16 tasks). Each task receives
+          the 4 blocks of row $i$ of $A$ and column $j$ of $B$ and calls the sequential
+          kernel 4 times, accumulating into $C_{ij}$. The scheduler chooses the worker,
+          and missing blocks are copied from other workers.
+    \item \emph{Collection}: the client gathers the 16 result blocks and assembles $C$.
+  \end{enumerate}
+\end{itemize}
+
+\subsection{Environment}
+
+Everything ran on \textbf{one physical machine}: Intel Core i7-13700KF (8 P-cores with
+2 threads each plus 8 E-cores, 16 cores and 24 logical processors), 31.8 GiB RAM, Windows
+11 Pro, Python 3.11.9, Dask/distributed 2026.11.0, NumPy 2.2.0. The Dask cluster is a
+\texttt{LocalCluster} with 1, 2, 4, 8 or 16 worker \emph{processes}, each with one thread,
+plus one scheduler process and the client; they talk over TCP on \texttt{127.0.0.1}.
+So in this study \emph{workers = processes} and there is only \emph{one machine}. The
+worker memory limit was disabled so that Dask never spills data to disk. Library thread
+pools were fixed to one thread (\texttt{OMP\_NUM\_THREADS=1}) and OpenMP uses exactly
+$p$ threads (\texttt{num\_threads(p)}, dynamic adjustment off). Placement of threads and
+processes on cores was left to Windows for both OpenMP and Dask. All details are in
+\texttt{results/environment.txt}.
+
+\subsection{Inputs and correctness}
+
+The inputs are the same matrices as in Assignments 1--3: \texttt{float64} values in
+$[0,10)$ from SplitMix64 with seeds 42 ($A$) and 43 ($B$). I re-implemented the
+generator in NumPy and checked it: the checksums of the products are identical to the
+ones stored in Assignment 3 for $n=100$, 1000 and 2000.
+
+Before any benchmark, \texttt{tests/test\_correctness.py} runs 72 checks: identity and
+zero matrices, a hand-computed product, comparison with NumPy for $n$ up to 1000 (with
+$|x-x_{ref}|\le 10^{-9}+10^{-12}|x_{ref}|$, because NumPy adds the products in a
+different order; the largest relative difference seen was $4.7\times10^{-15}$), and bitwise
+comparison with the sequential kernel. Since each Dask task adds the $k$ blocks in
+increasing order, every element is computed with exactly the same operations as the
+sequential kernel, and indeed all OpenMP and Dask results were \textbf{bit-identical}
+to it. During the benchmark, all 336 timed runs (warm-ups included) gave the same checksum
+for the same $n$. All 72 checks passed.
+
+\subsection{What the timer measures}
+
+The two kinds of times have different boundaries, and I always label them:
+\begin{itemize}
+  \item \textbf{Sequential and OpenMP: kernel time.} Inputs are created and $C$ is zeroed
+        outside the timer; only the multiplication is timed.
+  \item \textbf{Dask: end-to-end time.} It starts with $A$ and $B$ in the client's memory
+        and ends with the full $C$ assembled in the client's memory. It is measured in
+        five consecutive phases that do not overlap: \emph{split} (cut into blocks),
+        \emph{scatter} (send blocks to workers), \emph{compute} (run the 16 tasks,
+        including worker-to-worker copies), \emph{gather} (bring results back) and
+        \emph{assemble}. Starting the cluster is timed separately (median 0.88 s) and
+        is not included.
+\end{itemize}
+This means the comparison favours OpenMP a little, because OpenMP does not have to move
+its inputs. I think it is still the fair question: the matrices start in one place and the
+result has to end up in one place.
+
+Inside the compute phase, Dask also records for every task when it was computing and when
+it was waiting for blocks from other workers, and every worker logs the bytes it
+received. These intervals overlap between workers, so I never add them to the
+end-to-end time; I only use them to explain it.
+
+\subsection{Protocol and budget}
+
+Sizes $n\in\{1000,2000,4000,6000\}$; threads and workers $p\in\{1,2,4,8,16\}$. Each
+configuration runs in its own process, with 2 warm-up runs (not reported) and 5 measured
+runs. I report the median and the interquartile range (IQR) and keep every raw run in
+CSV. Timer: \texttt{time.perf\_counter} (monotonic). Memory: peak working set of every
+process (worker, client, or the single OpenMP process), measured with \texttt{psutil}.
+Budget declared before running: 900 s per run and 16 GiB of matrix data. A second, small
+experiment changes the block grid ($q=2,4,8,16$) for $n=4000$ and 8 workers. All 48
+configurations finished within budget (46 minutes in total), so $n=6000$ is both the
+largest size attempted and the largest that met the limits.
+
+\section{Results}
+
+\subsection{Runtime and scaling}
+
+Table~\ref{tab:times} and Figure~\ref{fig:times} show the medians. The IQR was small
+(median 3.9\% of the median time). It was larger only for the shortest Dask runs, up to
+37\% for $n=1000$ with 16 workers, where a run lasts about 0.1 s.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Median time in seconds (IQR as \% of the median), 5 runs each. Sequential and
+OpenMP: kernel time. Dask: end-to-end time. $p$ = threads (OpenMP) or workers (Dask).}
+\label{tab:times}
+\input{../results/tables/times.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../results/fig_times.png}
+\caption{Median time against threads or workers (log scales). Bars show the IQR. The
+dashed line is the sequential kernel.}
+\label{fig:times}
+\end{figure}
+
+The first thing I noticed is that with \emph{one} worker, Dask is only 2.5\% slower than
+the sequential kernel for $n=6000$, but 26\% slower for $n=1000$: the fixed cost of
+moving data and scheduling matters only when the computation is short. With more workers,
+Dask always gets faster than the sequential kernel, but it stays behind OpenMP
+(Figure~\ref{fig:speedup}). For small matrices it stops improving after 8 workers. For
+$n=4000$ and $6000$ it keeps improving up to 16 workers.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{../results/fig_speedup.png}
+\caption{Speedup over the sequential kernel (medians). The dotted line is ideal scaling.}
+\label{fig:speedup}
+\end{figure}
+
+\subsection{Where does the Dask time go?}
+
+Figure~\ref{fig:phases} splits the end-to-end time into its phases. For $n=1000$, sending
+and collecting data takes 15--36\% of the time. For $n=6000$ it is only 2--13\%; almost
+all the time is spent in the compute phase.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{../results/fig_phases.png}
+\caption{Share of each phase in the median end-to-end time of the Dask version.}
+\label{fig:phases}
+\end{figure}
+
+So why is Dask less efficient than OpenMP if the overhead is small?
+Table~\ref{tab:breakdown} gives the answer for $n=6000$. The last column is the median
+time of \emph{one task} (one $1500\times1500$ block product, always the same amount of
+work). It grows from 3.05 s with 1 worker to 5.44 s with 8 workers and 6.69 s with 16:
+\textbf{each task computes 1.8--2.2 times more slowly when many workers run at the same
+time}. Waiting for data is not the problem: the compute phase lasts at most 0.18 s longer
+than the computing time of the busiest worker, even when 1.7 GB are copied between
+workers.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Dask breakdown for $n=6000$ (medians of 5 runs). \emph{Moved}: bytes received by
+workers from other workers in one multiplication. \emph{Task time}: median compute
+time of one task.}
+\label{tab:breakdown}
+\input{../results/tables/dask_breakdown.tex}
+\end{table}
+
+OpenMP suffers from the same effect, only less: with 8 threads at $n=6000$, the threads
+together spend $8\times9.50=76$ s, 1.56 times the sequential 48.8 s, while the Dask
+workers spend 87 s in total (1.78 times).
+
+\subsection{Memory}
+
+Table~\ref{tab:memory} shows the peak memory. OpenMP needs just the three matrices plus
+the Python runtime (897 MB for $n=6000$). Dask needs much more, and the total grows with
+the number of workers. Every idle worker already uses 72 MB just for Python and Dask. The
+client holds $A$, $B$, their blocks, the gathered blocks and $C$ (about 1.8 GB for
+$n=6000$). Blocks are also copied to every worker that needs them, so more workers mean
+more copies: 5.6 GB in total with 16 workers, 6.5 times the 864 MB of the matrices.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Peak working set in MB (\texttt{psutil}). \emph{Matrices}: $24n^2$ bytes for $A$,
+$B$ and $C$. \emph{Largest process}: the client for Dask. \emph{All processes}: sum of
+the peaks of the client and all workers (the scheduler is not included).}
+\label{tab:memory}
+\input{../results/tables/memory.tex}
+\end{table}
+
+\subsection{Block size (task granularity)}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.55\textwidth]{../results/fig_grain.png}
+\caption{$n=4000$, 8 workers: time and data moved between workers for different block
+grids.}
+\label{fig:grain}
+\end{figure}
+
+With a $2\times2$ grid there are only 4 tasks, so 4 of the 8 workers have nothing to do,
+and the time is 5.74 s. From $4\times4$ to $16\times16$ the time stays between 3.66 and
+3.84 s. This is a difference of about 5\%, close to the IQR of these runs (3--4\%). In
+the meantime, the data copied between workers grows from 512 MB to 1416 MB
+(Figure~\ref{fig:grain}).
+
+\section{Discussion}\label{sec:discussion}
+
+\textbf{Answer to the question.} On this machine, the Dask version scales with the number
+of workers once the matrices are large enough ($n\ge4000$), reaching a speedup of about 4
+with 8 workers and 6 with 16. It is always less efficient than OpenMP with the same
+number of threads (Figure~\ref{fig:speedup}). Framework overhead and data movement explain
+most of the gap for small matrices, but for large ones the main cause is that the
+computation itself becomes slower when many processes run at once.
+
+\textbf{Checking the predictions.}
+\begin{itemize}
+  \item \textbf{H1 -- rejected.} I expected Dask to lose against the sequential kernel at
+        $n=1000$. It does with 1 worker (0.277 vs 0.220 s), but with 8 workers it is 2.2
+        times faster. The overhead is around 30--50 ms per multiplication, smaller than I
+        thought. However, if the 0.88 s needed to start the cluster were counted, Dask
+        would never pay off at this size.
+  \item \textbf{H2 -- confirmed.} For $n=6000$, efficiency with 8 workers is 0.51 for Dask
+        and 0.64 for OpenMP. The reason was not the one I predicted, though: I expected
+        data copies to be the cause, but the measurements point to slower tasks.
+  \item \textbf{H3 -- rejected for large $n$.} Going from 8 to 16 workers made $n=6000$
+        1.5 times faster (12.1 to 8.0 s), even though the extra workers must share
+        P-cores or run on E-cores. It only did not help for $n\le2000$.
+  \item \textbf{H4 -- confirmed.} 3.2 to 6.5 times the matrix size for $n=6000$.
+  \item \textbf{H5 -- partly confirmed.} $2\times2$ is clearly worst because of idle
+        workers, but $16\times16$ was not slower despite moving 2.8 times more data.
+        Copies over the local network are cheap compared with the computation.
+\end{itemize}
+
+\textbf{Why do tasks get slower?} All workers share the same L3 cache and memory bus, and
+the CPU lowers its clock frequency when many cores are busy. With 16 workers some of them
+also share a P-core (SMT) or run on the slower E-cores. OpenMP threads face the same
+limits but share one copy of $B$, while each Dask worker works on its own copies of the
+blocks, which puts more pressure on cache and memory. This is my most likely
+explanation, but I did not measure clock frequency or cache misses, so it is not proven.
+
+\textbf{Limitations.}
+\begin{itemize}
+  \item \textbf{One machine only.} All workers ran as processes on the same computer and
+        talked over the loopback interface. This shows Dask's process and framework
+        overhead, but not the cost of a real network or the extra memory capacity of
+        several machines. On a real cluster, the 1.7 GB copied between workers for
+        $n=6000$ would take noticeable time (about 14 s on a 1~Gbit/s link), so
+        transfers would probably become the main cost.
+  \item \textbf{Different timer boundaries.} OpenMP times are kernel-only and Dask times
+        are end-to-end. The Dask compute phase alone is the closest equivalent to the
+        OpenMP kernel time, and both are shown.
+  \item \textbf{Other limits.} Memory is the peak working set, which includes the Python
+        runtime and does not count the scheduler process. CPU frequency was not fixed.
+        Only 5 runs per configuration were made. Weak scaling was not studied.
+\end{itemize}
+
+\section{Conclusions}
+
+Within the tested scope (one 16-core machine, $n$ up to 6000, 1--16 local workers, the
+blocked kernel of Assignment 3), this study shows that:
+\begin{itemize}
+  \item a simple block decomposition on Dask gives exactly the same result as the
+        sequential kernel and scales up to 16 workers for large matrices;
+  \item it is slower and uses much more memory than OpenMP on a single machine, so on one
+        computer shared-memory parallelism remains the better choice;
+  \item the framework overhead is small for large matrices (2--13\%), and the main limit
+        is the shared hardware, not Dask itself;
+  \item tasks must be at least as many as the workers, but smaller blocks did not cost
+        more time here.
+\end{itemize}
+What remains open is how the method behaves on several real machines, where network
+transfers would no longer be cheap and the extra memory of more nodes could allow
+larger matrices than fit on one computer. That is the natural next step if a cluster is
+available.
+
+\section*{Reproducibility materials}
+
+All code, raw data (\texttt{results/raw\_*.csv}, \texttt{results/raw\_json/}), analysis
+scripts, figures and exact commands are in \url{https://github.com/Cafabri/Assigment4}
+(see \texttt{README.md}). The kernels and inputs reused from Assignment 3 come from
+\url{https://github.com/Cafabri/Assigment3}, commit \texttt{e68cef9}.
+
+\textbf{Use of AI.} I used Claude (Anthropic) to help plan the experiment, write and debug
+the scripts and revise the English of this report. All numbers come from the measurements
+in the repository, and I checked the code, the results and the references myself.
+
+\begin{thebibliography}{9}
+\bibitem{cannon} L. E. Cannon, ``A cellular computer to implement the Kalman filter
+  algorithm,'' Ph.D. dissertation, Montana State University, Bozeman, MT, USA, 1969.
+\bibitem{summa} R. A. van de Geijn and J. Watts, ``SUMMA: Scalable universal matrix
+  multiplication algorithm,'' \emph{Concurrency: Practice and Experience}, vol. 9, no. 4,
+  pp. 255--274, 1997.
+\bibitem{rocklin} M. Rocklin, ``Dask: Parallel computation with blocked algorithms and
+  task scheduling,'' in \emph{Proc. 14th Python in Science Conf. (SciPy 2015)}, 2015,
+  pp. 126--132.
+\bibitem{daskdocs} Dask Development Team, ``Dask.distributed documentation,'' 2026.
+  [Online]. Available: \url{https://distributed.dask.org}
+\bibitem{amdahl} G. M. Amdahl, ``Validity of the single processor approach to achieving
+  large scale computing capabilities,'' in \emph{Proc. AFIPS Spring Joint Computer Conf.},
+  1967, pp. 483--485.
+\bibitem{a3} C. Falcón Brito, ``Assignment 3: Parallel matrix multiplication with
+  OpenMP,'' BIG DATA, ULPGC, 2026. [Online]. Available:
+  \url{https://github.com/Cafabri/Assigment3}
+\end{thebibliography}
+
+\end{document}
