@@ -9,6 +9,7 @@
 \usepackage{caption}
 \usepackage[hidelinks]{hyperref}
 \usepackage{parskip}
+\usepackage{needspace}
 \captionsetup{font=small,labelfont=bf}
 % keep every paragraph on one page (no paragraph split between pages)
 \interlinepenalty=10000
@@ -19,6 +20,7 @@
 % never separate a sentence ending in ":" from the list that follows it
 \makeatletter
 \@beginparpenalty=10000
+\@itempenalty=10000 % and never split a list between pages
 \makeatother
 % float pages: start at the top with normal spacing between floats
 \makeatletter
@@ -73,6 +75,7 @@ would help little; (H4) Dask would use several times more memory; (H5) a $4\time
 $8\times8$ block grid would be the best choice. I come back to them in
 Section~\ref{sec:discussion}.
 
+\needspace{18\baselineskip}
 \section{Background}
 
 \textbf{Block matrix multiplication.} If $A$ and $B$ are cut into a $q\times q$ grid of
@@ -133,6 +136,7 @@ $p$ threads (\texttt{num\_threads(p)}, dynamic adjustment off). Placement of thr
 processes on cores was left to Windows for both OpenMP and Dask. All details are in
 \texttt{results/environment.txt}.
 
+\needspace{16\baselineskip}
 \subsection{Inputs and correctness}
 
 The inputs are the same matrices as in Assignments 1--3: \texttt{float64} values in
@@ -193,7 +197,7 @@ Table~\ref{tab:times} and Figure~\ref{fig:times} show the medians. The IQR was s
 (median 3.9\% of the median time). It was larger only for the shortest Dask runs, up to
 37\% for $n=1000$ with 16 workers, where a run lasts about 0.1 s.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering\small
 \caption{Median time in seconds (IQR as \% of the median), 5 runs each. Sequential and
 OpenMP: kernel time. Dask: end-to-end time. $p$ = threads (OpenMP) or workers (Dask).}
@@ -201,7 +205,7 @@ OpenMP: kernel time. Dask: end-to-end time. $p$ = threads (OpenMP) or workers (D
 \input{../results/tables/times.tex}
 \end{table}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{../results/fig_times.png}
 \caption{Median time against threads or workers (log scales). Bars show the IQR. The
@@ -216,7 +220,7 @@ Dask always gets faster than the sequential kernel, but it stays behind OpenMP
 (Figure~\ref{fig:speedup}). For small matrices it stops improving after 8 workers. For
 $n=4000$ and $6000$ it keeps improving up to 16 workers.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{../results/fig_speedup.png}
 \caption{Speedup over the sequential kernel (medians). The dotted line is ideal scaling.}
@@ -229,7 +233,7 @@ Figure~\ref{fig:phases} splits the end-to-end time into its phases. For $n=1000$
 and collecting data takes 15--36\% of the time. For $n=6000$ it is only 2--13\%; almost
 all the time is spent in the compute phase.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{../results/fig_phases.png}
 \caption{Share of each phase in the median end-to-end time of the Dask version.}
@@ -245,7 +249,7 @@ time}. Waiting for data is not the problem: the compute phase lasts at most 0.18
 than the computing time of the busiest worker, even when 1.7 GB are copied between
 workers.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering\small
 \caption{Dask breakdown for $n=6000$ (medians of 5 runs). \emph{Moved}: bytes received by
 workers from other workers in one multiplication. \emph{Task time}: median compute
@@ -267,7 +271,7 @@ client holds $A$, $B$, their blocks, the gathered blocks and $C$ (about 1.8 GB f
 $n=6000$). Blocks are also copied to every worker that needs them, so more workers mean
 more copies: 5.6 GB in total with 16 workers, 6.5 times the 864 MB of the matrices.
 
-\begin{table}[!htbp]
+\begin{table}[H]
 \centering\small
 \caption{Peak working set in MB (\texttt{psutil}). \emph{Matrices}: $24n^2$ bytes for $A$,
 $B$ and $C$. \emph{Largest process}: the client for Dask. \emph{All processes}: sum of
@@ -278,7 +282,7 @@ the peaks of the client and all workers (the scheduler is not included).}
 
 \subsection{Block size (task granularity)}
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.55\textwidth]{../results/fig_grain.png}
 \caption{$n=4000$, 8 workers: time and data moved between workers for different block
