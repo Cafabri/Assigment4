@@ -1,0 +1,73 @@
+test,method,n,result,detail
+identity,ijk (A1),8,PASS,
+zero,ijk (A1),8,PASS,
+hand-computed 4x4,ijk (A1),4,PASS,
+identity,blocked,8,PASS,
+zero,blocked,8,PASS,
+hand-computed 4x4,blocked,4,PASS,
+identity,blocked_omp p=4,8,PASS,
+zero,blocked_omp p=4,8,PASS,
+hand-computed 4x4,blocked_omp p=4,4,PASS,
+identity,blocked_omp p=16,8,PASS,
+zero,blocked_omp p=16,8,PASS,
+hand-computed 4x4,blocked_omp p=16,4,PASS,
+identity,dask q=1,8,PASS,
+zero,dask q=1,8,PASS,
+hand-computed 4x4,dask q=1,4,PASS,
+identity,dask q=2,8,PASS,
+zero,dask q=2,8,PASS,
+hand-computed 4x4,dask q=2,4,PASS,
+identity,dask q=4,8,PASS,
+zero,dask q=4,8,PASS,
+hand-computed 4x4,dask q=4,4,PASS,
+numpy tolerance,ijk (A1),12,PASS,max rel err 2.72e-16
+numpy tolerance,blocked,12,PASS,max rel err 2.72e-16
+numpy tolerance,blocked_omp p=4,12,PASS,max rel err 2.72e-16
+bitwise = blocked,blocked_omp p=4,12,PASS,
+numpy tolerance,blocked_omp p=16,12,PASS,max rel err 2.72e-16
+bitwise = blocked,blocked_omp p=16,12,PASS,
+numpy tolerance,dask q=1,12,PASS,max rel err 2.72e-16
+bitwise = blocked,dask q=1,12,PASS,
+numpy tolerance,dask q=2,12,PASS,max rel err 2.72e-16
+bitwise = blocked,dask q=2,12,PASS,
+numpy tolerance,dask q=4,12,PASS,max rel err 2.72e-16
+bitwise = blocked,dask q=4,12,PASS,
+numpy tolerance,ijk (A1),100,PASS,max rel err 1.06e-15
+numpy tolerance,blocked,100,PASS,max rel err 1.06e-15
+numpy tolerance,blocked_omp p=4,100,PASS,max rel err 1.06e-15
+bitwise = blocked,blocked_omp p=4,100,PASS,
+numpy tolerance,blocked_omp p=16,100,PASS,max rel err 1.06e-15
+bitwise = blocked,blocked_omp p=16,100,PASS,
+numpy tolerance,dask q=1,100,PASS,max rel err 1.06e-15
+bitwise = blocked,dask q=1,100,PASS,
+numpy tolerance,dask q=2,100,PASS,max rel err 1.06e-15
+bitwise = blocked,dask q=2,100,PASS,
+numpy tolerance,dask q=4,100,PASS,max rel err 1.06e-15
+bitwise = blocked,dask q=4,100,PASS,
+numpy tolerance,ijk (A1),400,PASS,max rel err 2.94e-15
+numpy tolerance,blocked,400,PASS,max rel err 2.94e-15
+numpy tolerance,blocked_omp p=4,400,PASS,max rel err 2.94e-15
+bitwise = blocked,blocked_omp p=4,400,PASS,
+numpy tolerance,blocked_omp p=16,400,PASS,max rel err 2.94e-15
+bitwise = blocked,blocked_omp p=16,400,PASS,
+numpy tolerance,dask q=1,400,PASS,max rel err 2.94e-15
+bitwise = blocked,dask q=1,400,PASS,
+numpy tolerance,dask q=2,400,PASS,max rel err 2.94e-15
+bitwise = blocked,dask q=2,400,PASS,
+numpy tolerance,dask q=4,400,PASS,max rel err 2.94e-15
+bitwise = blocked,dask q=4,400,PASS,
+numpy tolerance,ijk (A1),1000,PASS,max rel err 4.69e-15
+numpy tolerance,blocked,1000,PASS,max rel err 4.69e-15
+numpy tolerance,blocked_omp p=4,1000,PASS,max rel err 4.69e-15
+bitwise = blocked,blocked_omp p=4,1000,PASS,
+numpy tolerance,blocked_omp p=16,1000,PASS,max rel err 4.69e-15
+bitwise = blocked,blocked_omp p=16,1000,PASS,
+numpy tolerance,dask q=1,1000,PASS,max rel err 4.69e-15
+bitwise = blocked,dask q=1,1000,PASS,
+numpy tolerance,dask q=2,1000,PASS,max rel err 4.69e-15
+bitwise = blocked,dask q=2,1000,PASS,
+numpy tolerance,dask q=4,1000,PASS,max rel err 4.69e-15
+bitwise = blocked,dask q=4,1000,PASS,
+checksum = A3,blocked,100,PASS,25018534.16978135 vs 25018534.16978135
+checksum = A3,blocked,1000,PASS,25011985768.228165 vs 25011985768.228165
+checksum = A3,blocked,2000,PASS,199919091921.61813 vs 199919091921.61813

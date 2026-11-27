@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+c/*.dll
+c/*.exe
+results/smoke/
+dask-scratch-space/
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc
+report/*.synctex.gz
+BD_Individual_Assignments_2026_2027.pdf
